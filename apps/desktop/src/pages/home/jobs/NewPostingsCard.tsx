@@ -30,7 +30,7 @@ function NewPostingsCard() {
   if (state.kind === "error") return <CardState kind="error" message="추천 공고를 불러오지 못했어요" />;
 
   const now = new Date();
-  const view = newPostings(state.postings, state.openedAt, now);
+  const view = newPostings(state.postings, state.newSince, now);
   const foot = collectLine(state.lastCollectAt, now);
   if (view.count === 0) {
     return <CardState kind="empty" linkTo="job-search" message="새 추천 공고가 없어요" description={foot} hideButton />;

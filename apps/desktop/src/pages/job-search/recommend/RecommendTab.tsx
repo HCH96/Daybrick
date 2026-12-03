@@ -20,7 +20,6 @@ import FilteredList from "./FilteredList";
 import PostingGrid from "./PostingGrid";
 import RecommendToolbar from "./RecommendToolbar";
 import UsageLine from "./UsageLine";
-import { useOpenedAt } from "./useOpenedAt";
 import "./RecommendTab.css";
 
 /** 다시 채점을 이어 부르는 최대 횟수 (한 번에 최대 10개, 시간 한도로 끊기면 이어 부른다) */
@@ -29,7 +28,6 @@ const MAX_RESCORE_CALLS = 20;
 /** 추천 공고 탭 (R4–R9, R23, R75): 상태 상자(사용액·수집 상태), 도구 줄, 카드 3열. 보관함·걸러진 공고는 카드 자리를 바꾼다 */
 function RecommendTab() {
   const { session, data: shared, refresh, runner } = useJobSearch();
-  const openedAt = useOpenedAt();
   const [data, setData] = useState<RecommendState | null>(null);
   const [loadError, setLoadError] = useState<ApiErrorKind | null>(null);
   const [sort, setSort] = useState<RecommendSort>("score");
@@ -154,7 +152,7 @@ function RecommendTab() {
           {items.length === 0 ? (
             <p className="js-recommend__empty">{NO_RECOMMEND}</p>
           ) : (
-            <PostingGrid items={items} newSince={openedAt} profileVersion={profileVersion} onOpen={setOpenId} />
+            <PostingGrid items={items} newSince={data.newSince} profileVersion={profileVersion} onOpen={setOpenId} />
           )}
         </>
       )}

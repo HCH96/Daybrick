@@ -1,10 +1,13 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { StatusId } from "../applications/types";
 
-/** 앱 데이터 폴더의 job-search.json (D21): 추천 공고 탭을 마지막으로 떠난 시각, 서버에 못 보낸 상태 변경 */
+/** 앱 데이터 폴더의 job-search.json (D21): 서버에 못 보낸 상태 변경 */
 export interface JobSearchLocal {
   version: 1;
-  /** 이 시각 뒤에 수집된 공고에 "새" 표시 (R8). 한 번도 연 적 없으면 null */
+  /**
+   * 예전 "새" 표시 기준(추천 탭을 떠난 시각). L68부터 새 공고는 최근 수집 회차로 정해 읽지도 쓰지도 않는다.
+   * 파일 형식(버전 1)을 바꾸지 않으려고 칸만 남긴다.
+   */
   recommendOpenedAt: string | null;
   /** 서버에 반영하지 못한 지원 상태 변경 (R58, statusSync.ts). 지원 건마다 가장 나중 것 하나만 둔다 */
   pendingStatus: PendingStatus[];
@@ -55,11 +58,6 @@ export async function saveJobSearchLocal(local: JobSearchLocal): Promise<void> {
     return;
   }
   await invoke("save_job_search_local", { json: JSON.stringify(local, null, 2) });
-}
-
-/** 추천 공고 탭을 떠난 시각을 남긴다 (R8). 파일을 읽지 못하면 덮어쓰지 않고 그만둔다 */
-export async function markRecommendOpened(at: string): Promise<void> {
-  await updateJobSearchLocal((local) => ({ ...local, recommendOpenedAt: at }));
 }
 
 /** 읽고 고쳐 쓰기를 한 줄로 세워, 두 곳에서 동시에 고쳐도 서로 덮어쓰지 않게 한다 */
