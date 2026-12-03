@@ -85,7 +85,10 @@ export async function accessToken(refreshToken: string): Promise<AccessResult> {
   }
   const body: Record<string, unknown> = await response.json().catch(() => ({}));
   if (!response.ok) {
-    // invalid_grant = 갱신 토큰 만료·취소
+    // invalid_grant = 갱신 토큰 만료·취소. 오류 코드·설명만 로그에 남긴다 (토큰 값은 남기지 않음)
+    const code = typeof body.error === "string" ? body.error : "-";
+    const detail = typeof body.error_description === "string" ? ` (${body.error_description.slice(0, 200)})` : "";
+    console.warn(`js-gmail: Google 토큰 갱신 실패 HTTP ${response.status} ${code}${detail}`);
     return { ok: false, reason: body.error === "invalid_grant" ? "rejected" : "upstream" };
   }
   if (typeof body.access_token !== "string") return { ok: false, reason: "upstream" };

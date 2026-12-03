@@ -271,6 +271,10 @@ pub const FUNCTIONS: &[EdgeFunction] = &[
                 include_str!("../../../../../supabase/functions/js-gmail/gmail.ts"),
             ),
             (
+                "js-gmail/googleError.ts",
+                include_str!("../../../../../supabase/functions/js-gmail/googleError.ts"),
+            ),
+            (
                 "js-gmail/check.ts",
                 include_str!("../../../../../supabase/functions/js-gmail/check.ts"),
             ),

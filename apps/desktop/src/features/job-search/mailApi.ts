@@ -153,7 +153,7 @@ export type MailCheckStop =
   | { reason: "limit"; which: "daily" | "monthly" }
   | { reason: "credit" | "time" | "ai-error" | "gmail" | "rejected" | "database" };
 
-const CHECK_FAILS = ["not-connected", "rejected", "missing-key", "network", "upstream", "database"] as const;
+const CHECK_FAILS = ["not-connected", "rejected", "api-off", "missing-key", "network", "upstream", "database"] as const;
 export type MailCheckFail = (typeof CHECK_FAILS)[number];
 
 export type MailCheckResult =

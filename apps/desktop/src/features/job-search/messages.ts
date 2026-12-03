@@ -427,6 +427,9 @@ export function gmailStatusErrorMessage(kind: ApiErrorKind): string {
   return `Gmail 연결 상태를 읽지 못했어요. ${reason(kind)}`;
 }
 
+export const GMAIL_API_OFF =
+  "Google Cloud 프로젝트에서 Gmail API가 꺼져 있어요. Google Cloud 콘솔의 API 및 서비스 → 라이브러리에서 Gmail API를 사용 설정한 뒤 다시 시도해 주세요.";
+
 export function gmailConnectErrorMessage(failure: GmailConnectFailure): string {
   if (failure.kind === "login") {
     if (failure.reason === "timeout") return "5분 안에 동의를 마치지 않아 연결을 멈췄어요. 다시 눌러 주세요.";
@@ -444,6 +447,8 @@ export function gmailConnectErrorMessage(failure: GmailConnectFailure): string {
       return "Gmail 읽기 권한이 허락되지 않았어요. 동의 화면에서 Gmail 체크를 켠 채로 계속해 주세요.";
     case "rejected":
       return "Google이 연결을 거절했어요. 다시 연결해 주세요.";
+    case "api-off":
+      return GMAIL_API_OFF;
     case "missing-key":
       return "서버 비밀값(Google 클라이언트 또는 GMAIL_TOKEN_KEY)이 없어요. 서버 업데이트를 해 주세요.";
     case "network":
@@ -489,6 +494,8 @@ export function mailCheckFailMessage(failure: MailCheckFail): string {
       return MAIL_NOT_CONNECTED;
     case "rejected":
       return MAIL_BROKEN;
+    case "api-off":
+      return GMAIL_API_OFF;
     case "missing-key":
       return "서버 비밀값(Google 클라이언트 또는 GMAIL_TOKEN_KEY)이 없어요. 서버 업데이트를 해 주세요.";
     case "network":

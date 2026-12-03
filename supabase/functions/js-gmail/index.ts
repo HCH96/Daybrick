@@ -4,13 +4,14 @@
 // 이 함수가 확인·암호화해 `js_gmail_tokens`에 둔다. 토큰은 앱에 돌려주지 않는다.
 // 요청: { action: "connect", refreshToken } | { action: "disconnect" } | { action: "check" }
 // 응답:
-// - connect: { ok: true, email } 또는 { ok: false, reason } (no-token·no-scope·rejected·missing-key·network·upstream·database)
+// - connect: { ok: true, email } 또는 { ok: false, reason } (no-token·no-scope·rejected·api-off·missing-key·network·upstream·database)
 // - disconnect: { ok: true, revoked } 또는 { ok: false, reason: "database" }. revoked=false면 Google 권한 취소를 못 한 것
 // - check: { ok: true, scanned, matched, suggested, stopped } 또는 { ok: false, reason } (check.ts의 CheckResult)
 import { getCaller, type Caller } from "../_shared/auth.ts";
 import { handleOptions, json } from "../_shared/cors.ts";
 import { noticeKeys, sendNotice } from "../_shared/notify.ts";
 import { checkMail } from "./check.ts";
+import { GmailError, readProfile } from "./gmail.ts";
 import { accessToken, GMAIL_SCOPE, openToken, revokeToken, sealToken } from "./token.ts";
 
 async function callerEmail(caller: Caller): Promise<string | null> {
@@ -26,6 +27,13 @@ async function connect(caller: Caller, refreshToken: unknown): Promise<Response>
   if (!access.scopes.includes(GMAIL_SCOPE)) {
     await revokeToken(refreshToken);
     return json({ ok: false, reason: "no-scope" });
+  }
+  // Gmail API를 실제로 한 번 불러 본다. 권한 목록만 보면 Gmail API가 꺼진 프로젝트도 연결이 성공한 뒤
+  // 첫 메일 확인에서 끊김 처리된다 (L69)
+  try {
+    await readProfile(access.accessToken);
+  } catch (e) {
+    return json({ ok: false, reason: e instanceof GmailError ? e.reason : "upstream" });
   }
 
   const sealed = await sealToken(refreshToken);

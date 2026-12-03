@@ -2,8 +2,10 @@
 // 목록·머리글(제목·보낸 사람·받은 날)을 먼저 읽고, 지원 건과 맞는 메일만 본문을 받는다.
 // 본문은 분류에만 쓰고 어디에도 저장하지 않는다.
 import { decodeBase64 } from "jsr:@std/encoding/base64";
+import { classifyGmailError, type GmailFail } from "./googleError.ts";
 
 const API = "https://gmail.googleapis.com/gmail/v1/users/me/messages";
+const PROFILE_API = "https://gmail.googleapis.com/gmail/v1/users/me/profile";
 /** 한 번에 머리글을 읽을 메일 수 상한 (최근 것부터) */
 const MAX_LIST = 300;
 /** 머리글을 동시에 읽는 수 */
@@ -11,7 +13,7 @@ const PARALLEL = 10;
 /** 분류에 넣는 본문 길이 상한 */
 const BODY_LIMIT = 6000;
 
-export type GmailFail = "rejected" | "network" | "upstream";
+export type { GmailFail };
 
 export class GmailError extends Error {
   constructor(readonly reason: GmailFail) {
@@ -38,7 +40,10 @@ function isRecord(value: unknown): value is Json {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Gmail API GET. 401·403(권한 취소·범위 없음)은 rejected (R70) */
+/**
+ * Gmail API GET. 실패는 googleError.ts로 나눈다: 401·권한 부족 403만 rejected (R70),
+ * Gmail API 꺼짐은 api-off, 사용량 초과·그 밖의 오류는 upstream. 상태 번호와 Google 오류 코드는 로그에 남긴다 (토큰 값은 남기지 않음).
+ */
 async function get(token: string, url: string): Promise<Json> {
   let response: Response;
   try {
@@ -46,17 +51,20 @@ async function get(token: string, url: string): Promise<Json> {
   } catch {
     throw new GmailError("network");
   }
-  if (response.status === 401 || response.status === 403) {
-    await response.body?.cancel();
-    throw new GmailError("rejected");
-  }
   if (!response.ok) {
-    await response.body?.cancel();
-    throw new GmailError("upstream");
+    const errorBody: unknown = await response.json().catch(() => null);
+    const { reason, codes } = classifyGmailError(response.status, errorBody);
+    console.warn(`js-gmail: Gmail API 실패 HTTP ${response.status} ${codes.join(",") || "-"} → ${reason}`);
+    throw new GmailError(reason);
   }
   const body: unknown = await response.json().catch(() => null);
   if (!isRecord(body)) throw new GmailError("upstream");
   return body;
+}
+
+/** 연결할 때 Gmail API를 실제로 한 번 불러 읽을 수 있는지 확인한다. 실패하면 GmailError */
+export async function readProfile(token: string): Promise<void> {
+  await get(token, PROFILE_API);
 }
 
 /** 지정 시각 이후 받은 메일 id 목록 (최근 것부터, 상한 MAX_LIST) */

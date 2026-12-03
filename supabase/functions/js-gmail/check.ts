@@ -21,7 +21,7 @@ export type CheckStop =
 
 export type CheckResult =
   | { ok: true; scanned: number; matched: number; suggested: number; stopped: CheckStop | null }
-  | { ok: false; reason: "not-connected" | "rejected" | "missing-key" | "network" | "upstream" | "database" };
+  | { ok: false; reason: "not-connected" | "rejected" | "api-off" | "missing-key" | "network" | "upstream" | "database" };
 
 interface OpenApplication {
   id: string;

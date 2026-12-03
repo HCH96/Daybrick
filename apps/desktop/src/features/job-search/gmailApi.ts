@@ -29,7 +29,7 @@ export async function loadGmailStatus(session: ServerSession): Promise<ApiResult
   };
 }
 
-const CONNECT_REASONS = ["no-token", "no-scope", "rejected", "missing-key", "network", "upstream", "database"] as const;
+const CONNECT_REASONS = ["no-token", "no-scope", "rejected", "api-off", "missing-key", "network", "upstream", "database"] as const;
 export type GmailSaveFailReason = (typeof CONNECT_REASONS)[number];
 
 export type GmailSaveResult = { ok: true } | { ok: false; reason: GmailSaveFailReason };
